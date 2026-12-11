@@ -989,6 +989,11 @@
 }
 </style>
 
+
+<style id="tollguru-fare-line">
+.toll-estimate-line{display:block!important;margin-top:3px!important;font-size:12px!important;line-height:1.3!important;font-weight:800!important;color:#176b43!important;}
+.toll-estimate-line.toll-unavailable{color:#9a5b16!important;}
+</style>
 </head>
 <body>
 <header>
@@ -1316,6 +1321,49 @@ function initMaps(){
 }
 
 window.initMaps = initMaps;
+/* ================= TOLLGURU TOLL ESTIMATE ================= */
+const TOLLGURU_WORKER_URL = "https://droptaxi-toll-api.droptaxitamilnadu1980.workers.dev/";
+
+function readTollAmount(data) {
+  const route = (Array.isArray(data?.routes) && data.routes[0]) || data?.route || null;
+  const costs = route?.costs || {};
+  const candidates = [costs.minimumTollCost, costs.cash, costs.tagAndCash, costs.tag, costs.prepaidCard, costs.licensePlate, costs.creditCard];
+  for (const value of candidates) {
+    if (typeof value === "number" && Number.isFinite(value) && value >= 0) return value;
+  }
+  if (route?.hasTolls === false || route?.summary?.hasTolls === false) return 0;
+  throw new Error("TollGuru response did not contain a usable toll amount");
+}
+
+async function getOneWayToll(pickup, drop, departureTime) {
+  const response = await fetch(TOLLGURU_WORKER_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: { address: pickup },
+      to: { address: drop },
+      serviceProvider: "here",
+      vehicle: { type: "2AxlesAuto" },
+      units: { currency: "INR" },
+      ...(departureTime ? { departure_time: departureTime } : {})
+    })
+  });
+  const data = await response.json();
+  if (!response.ok || (data?.status && String(data.status).toLowerCase() === "error")) {
+    throw new Error(data?.error || data?.message || `Toll service returned ${response.status}`);
+  }
+  return readTollAmount(data);
+}
+
+async function getTripToll(pickup, drop, tripType, date, time, returnDate) {
+  const departureTime = date && time ? `${date}T${time}:00+05:30` : undefined;
+  const outbound = await getOneWayToll(pickup, drop, departureTime);
+  if (tripType !== "Round Trip") return Math.round(outbound);
+  const returnDeparture = returnDate ? `${returnDate}T${time}:00+05:30` : undefined;
+  const inbound = await getOneWayToll(drop, pickup, returnDeparture);
+  return Math.round(outbound + inbound);
+}
+
 /* ================= STEP 1: CHECK PRICE ================= */
 let routeDistanceKm = 0;
 let fareOptions = {};
@@ -1349,7 +1397,7 @@ el("estimateBtn").addEventListener("click", ()=>{
 
   distanceService.getDistanceMatrix({
     origins:[pickup], destinations:[drop], travelMode:"DRIVING"
-  },(res,status)=>{
+  },async (res,status)=>{
     estimateBtn.disabled = false;
     estimateBtn.textContent = "Check Fare & Book Cab";
     const matrixElement = res && res.rows && res.rows[0] && res.rows[0].elements && res.rows[0].elements[0];
@@ -1363,13 +1411,34 @@ el("estimateBtn").addEventListener("click", ()=>{
     }
 
     routeDistanceKm = res.rows[0].elements[0].distance.value / 1000;
+
+    // Fetch tolls securely through the Cloudflare Worker. For round trips,
+    // estimate both directions because toll plazas can differ by direction.
+    let tollAmount = 0;
+    let tollEstimateAvailable = false;
+    estimateBtn.disabled = true;
+    estimateBtn.textContent = "Checking Toll Charges...";
+    try {
+      tollAmount = await getTripToll(pickup, drop, tripType, date, time, returnDate);
+      tollEstimateAvailable = true;
+    } catch (tollError) {
+      console.warn("Toll estimate unavailable; toll remains extra:", tollError);
+    } finally {
+      estimateBtn.disabled = false;
+      estimateBtn.textContent = "Check Fare & Book Cab";
+    }
+
     fareOptions = {
       sedan: calculateFare(routeDistanceKm,"sedan",tripType),
       innova: calculateFare(routeDistanceKm,"innova",tripType),
       suv: calculateFare(routeDistanceKm,"suv",tripType)
     };
-    // Preserve the original base fare for BOTH SUV cards so repeated checkbox
-    // toggles never stack the ₹300 carrier surcharge.
+    Object.keys(fareOptions).forEach(type => {
+      fareOptions[type].tollAmount = tollEstimateAvailable ? tollAmount : null;
+      if (tollEstimateAvailable) fareOptions[type].totalFare += tollAmount;
+    });
+    // Preserve base fares (including estimated toll) so carrier toggles only
+    // add/remove the carrier fee and never stack surcharges.
     fareOptions.innova.baseTotalFare = fareOptions.innova.totalFare;
     fareOptions.suv.baseTotalFare = fareOptions.suv.totalFare;
 
@@ -1377,9 +1446,9 @@ el("estimateBtn").addEventListener("click", ()=>{
     ["sedan","innova","suv"].forEach(type=>{
       const result = fareOptions[type];
       el(type+"Price").textContent = "₹" + result.totalFare.toLocaleString("en-IN");
-      el(type+"Meta").innerHTML = "<strong class=\"included-km\">" + result.finalKm + " KM Included</strong><span class=\"extra-km\">Extra KM ₹" + result.rate + "/KM</span>";
+      el(type+"Meta").innerHTML = "<strong class=\"included-km\">" + result.finalKm + " KM Included</strong><span class=\"extra-km\">Extra KM ₹" + result.rate + "/KM</span>" + (tollEstimateAvailable ? "<span class=\"toll-estimate-line\">Toll ₹" + tollAmount.toLocaleString("en-IN") + " Included</span>" : "<span class=\"toll-estimate-line toll-unavailable\">Toll estimate unavailable</span>");
       const notesEl = el(type+"ChargesNote");
-      if(notesEl) notesEl.innerHTML = type === "sedan" ? "Driver Bata & Fuel Charges Included<br>Toll, Parking & State Permit Charges Extra" : "Driver Bata & Fuel Charges Included<br>Toll, Parking, Carrier & State Permit Charges Extra";
+      if(notesEl) notesEl.innerHTML = type === "sedan" ? "Driver Bata & Fuel Charges Included<br>" + (tollEstimateAvailable ? "Toll Included; Parking & State Permit Charges Extra" : "Toll, Parking & State Permit Charges Extra") : "Driver Bata & Fuel Charges Included<br>" + (tollEstimateAvailable ? "Toll Included; Parking, Carrier & State Permit Charges Extra" : "Toll, Parking, Carrier & State Permit Charges Extra");
     });
 
     const pickupCity = pickup.split(",")[0];
@@ -1412,7 +1481,7 @@ el("estimateBtn").addEventListener("click", ()=>{
 💵 Sedan: ₹${fareOptions.sedan.totalFare}
 💵 SUV 6+1: ₹${fareOptions.innova.totalFare}
 💵 SUV 7+1: ₹${fareOptions.suv.totalFare}
-⚠ Toll, Parking & State Permit Charges Extra`;
+${tollEstimateAvailable ? `🛣 Toll Estimate Included: ₹${tollAmount}` : "⚠ Toll estimate unavailable; toll, parking & state permit charges extra"}`;
     fetch("https://api.telegram.org/bot8502831495:AAFQ4cQ4L0wzFEkcQaW-hjWHJkrOJWHhYpE/sendMessage",{
       method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({chat_id:"-1003748599908",text:enquiryMessage})
@@ -1433,9 +1502,10 @@ function toggleLuggageCarrier(source){
   const priceEl = document.getElementById(type+"Price");
   if(priceEl) priceEl.textContent = "₹" + fareOptions[type].totalFare.toLocaleString("en-IN");
   const metaEl = document.getElementById(type+"Meta");
-  if(metaEl) metaEl.innerHTML = "<strong class=\"included-km\">" + fareOptions[type].finalKm + " KM Included</strong><span class=\"extra-km\">Extra KM ₹" + fareOptions[type].rate + "/KM</span>";
+  if(metaEl) metaEl.innerHTML = "<strong class=\"included-km\">" + fareOptions[type].finalKm + " KM Included</strong><span class=\"extra-km\">Extra KM ₹" + fareOptions[type].rate + "/KM</span>" + (fareOptions[type].tollAmount !== null ? "<span class=\"toll-estimate-line\">Toll ₹" + fareOptions[type].tollAmount.toLocaleString("en-IN") + " Included</span>" : "<span class=\"toll-estimate-line toll-unavailable\">Toll estimate unavailable</span>");
   const notesEl = document.getElementById(type+"ChargesNote");
-  if(notesEl) notesEl.innerHTML = checked ? "Driver Bata, Fuel & Carrier Charges Included<br>Toll, Parking & State Permit Charges Extra" : "Driver Bata & Fuel Charges Included<br>Toll, Parking, Carrier & State Permit Charges Extra";
+  const tollNote = fareOptions[type].tollAmount !== null ? "Toll Included; " : "Toll, ";
+  if(notesEl) notesEl.innerHTML = checked ? "Driver Bata, Fuel & Carrier Charges Included<br>" + tollNote + "Parking & State Permit Charges Extra" : "Driver Bata & Fuel Charges Included<br>" + tollNote + "Parking, Carrier & State Permit Charges Extra";
 }
 
 async function selectVehicle(type){
@@ -1477,7 +1547,7 @@ ${tripType === "Round Trip" ? `🔁 *Return Date:* ${returnDate}\n` : ""}🚗 *T
 🚘 *Vehicle:* ${labels[type]}
 📏 *Distance:* ${f.finalKm} KM
 💵 *Estimated Fare:* ₹${f.totalFare.toLocaleString("en-IN")}
-📊 *Rate:* ₹${f.rate}/KM | *Driver Bata:* ₹${f.driverBata}
+${f.tollAmount !== null ? `🛣 *Toll Included:* ₹${f.tollAmount.toLocaleString("en-IN")}\n` : "⚠ *Toll:* Estimate unavailable; extra\n"}📊 *Rate:* ₹${f.rate}/KM | *Driver Bata:* ₹${f.driverBata}
 ${(type === "suv" || type === "innova") && document.getElementById(type === "innova" ? "luggageCarrierInnova" : "luggageCarrierSuv")?.checked ? "✅ Driver Bata, Fuel & Carrier Charges Included\n⚠ Toll, Parking & State Permit Charges Extra" : "⚠ Toll, Parking, Carrier & State Permit Charges Extra"}
 📞 For Queries: 8110000796`;
 
@@ -1502,6 +1572,7 @@ ${(type === "suv" || type === "innova") && document.getElementById(type === "inn
       `Vehicle: ${labels[type]}`,
       `Distance: ${f.finalKm} KM`,
       `Estimated Fare: ₹${f.totalFare.toLocaleString("en-IN")}`,
+      f.tollAmount !== null ? `Toll Included: ₹${f.tollAmount.toLocaleString("en-IN")}` : "Toll estimate unavailable; toll extra",
       ((type === "suv" || type === "innova") && document.getElementById(type === "innova" ? "luggageCarrierInnova" : "luggageCarrierSuv")?.checked ? "Driver Bata, Fuel & Carrier Charges Included; Toll, Parking & State Permit Charges Extra" : "Toll, Parking, Carrier & State Permit Charges Extra")
     ];
     el("inlineConfirmationDetails").textContent = details.join("\n");
