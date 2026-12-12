@@ -1325,25 +1325,16 @@ window.initMaps = initMaps;
 // The Worker endpoint is kept at the same URL so the website does not expose the API key.
 const GOOGLE_ROUTES_WORKER_URL = "https://droptaxi-toll-api.droptaxitamilnadu1980.workers.dev/";
 
-async function callDropTaxiWorker(payload) {
+async function getOneWayRoute(pickup, drop) {
   const response = await fetch(GOOGLE_ROUTES_WORKER_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
+    body: JSON.stringify({ from: pickup, to: drop })
   });
-  const data = await response.json().catch(() => ({}));
+  const data = await response.json();
   if (!response.ok || data?.error) {
-    throw new Error(data?.error || `Worker request returned ${response.status}`);
+    throw new Error(data?.error || `Google Routes request returned ${response.status}`);
   }
-  return data;
-}
-
-async function sendDropTaxiNotification(type, message, parseMode) {
-  return callDropTaxiWorker({ action: "notify", type, message, parseMode: parseMode || "" });
-}
-
-async function getOneWayRoute(pickup, drop) {
-  const data = await callDropTaxiWorker({ action: "route", from: pickup, to: drop });
   if (typeof data?.distanceMeters !== "number" || !Number.isFinite(data.distanceMeters) || data.distanceMeters <= 0) {
     throw new Error("Google Routes API did not return a valid route distance");
   }
@@ -1460,7 +1451,12 @@ el("estimateBtn").addEventListener("click", ()=>{
 💵 SUV 6+1: ₹${fareOptions.innova.totalFare}
 💵 SUV 7+1: ₹${fareOptions.suv.totalFare}
 ${tollEstimateAvailable ? `🛣 Toll Estimate Included: ₹${tollAmount}` : "⚠ Toll Extra; parking & state permit charges extra"}`;
-    sendDropTaxiNotification("enquiry", enquiryMessage).then(()=>{
+    fetch(GOOGLE_ROUTES_WORKER_URL,{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({action:"enquiry",message:enquiryMessage})
+    }).then(async response=>{
+      const data = await response.json();
+      if(!response.ok || !data.ok) throw new Error(data.error || "Enquiry notification failed");
       console.log("ENQUIRY SENT");
     }).catch(err=>console.error("ENQUIRY ERROR:",err));
   })();
@@ -1525,7 +1521,14 @@ ${(type === "suv" || type === "innova") && document.getElementById(type === "inn
 📞 For Queries: 8110000796`;
 
   try{
-    await sendDropTaxiNotification("booking", message, "Markdown");
+    const emailText = message.replace(/\*/g, "");
+    const response = await fetch(GOOGLE_ROUTES_WORKER_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({action:"booking_email",subject:`New DropTaxi Booking - ${bookingId}`,text:emailText})
+    });
+    const data = await response.json();
+    if(!response.ok || !data.ok) throw new Error(data.error || "Booking email notification failed");
 
     const details = [
       `Booking ID: ${bookingId}`,
