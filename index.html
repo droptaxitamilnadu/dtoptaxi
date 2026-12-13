@@ -1345,14 +1345,19 @@ async function getOneWayRoute(pickup, drop) {
 }
 
 async function getTripRoute(pickup, drop, tripType) {
+  // Oneway: request Pickup -> Drop exactly once. Never request or add the reverse toll.
   const outbound = await getOneWayRoute(pickup, drop);
-  if (tripType !== "Round Trip") return outbound;
+  const isRoundTrip = String(tripType || "").trim().toLowerCase() === "round trip";
+  if (!isRoundTrip) {
+    return { distanceKm: outbound.distanceKm, tollAmount: outbound.tollAmount };
+  }
+
+  // Round Trip only: add the separately calculated Drop -> Pickup toll.
   const inbound = await getOneWayRoute(drop, pickup);
-  // Only include toll when Google returns a price for every required direction.
   return {
     distanceKm: outbound.distanceKm,
     tollAmount: outbound.tollAmount !== null && inbound.tollAmount !== null
-      ? outbound.tollAmount + inbound.tollAmount
+      ? Math.round(outbound.tollAmount + inbound.tollAmount)
       : null
   };
 }
@@ -1361,8 +1366,12 @@ async function getTripRoute(pickup, drop, tripType) {
 let routeDistanceKm = 0;
 let fareOptions = {};
 let chosenVehicle = "";
+// Prevent duplicate fare calculations and duplicate enquiry posts from rapid taps
+// or an accidentally re-entered click handler on the same page.
+let dropTaxiEstimateInProgress = false;
 
 el("estimateBtn").addEventListener("click", ()=>{
+  if (dropTaxiEstimateInProgress) return;
   const pickup = el("pickup").value.trim();
   const drop = el("drop").value.trim();
   const date = el("date").value;
@@ -1385,6 +1394,7 @@ el("estimateBtn").addEventListener("click", ()=>{
   if(!gmapsReady){ alert("Maps loading... Please try again"); return; }
 
   const estimateBtn = el("estimateBtn");
+  dropTaxiEstimateInProgress = true;
   estimateBtn.disabled = true;
   estimateBtn.textContent = "Checking Price...";
 
@@ -1399,6 +1409,7 @@ el("estimateBtn").addEventListener("click", ()=>{
       alert("Route calculation failed. Please check pickup/drop locations and try again.");
       estimateBtn.disabled = false;
       estimateBtn.textContent = "Check Fare & Book Cab";
+      dropTaxiEstimateInProgress = false;
       return;
     }
 
@@ -1451,14 +1462,22 @@ el("estimateBtn").addEventListener("click", ()=>{
 💵 SUV 6+1: ₹${fareOptions.innova.totalFare}
 💵 SUV 7+1: ₹${fareOptions.suv.totalFare}
 ${tollEstimateAvailable ? `🛣 Toll Estimate Included: ₹${tollAmount}` : "⚠ Toll Extra; parking & state permit charges extra"}`;
+    // Exactly one enquiry POST is made for this successful fare-check attempt.
+    const enquiryRequestId = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : `enquiry-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
     fetch(GOOGLE_ROUTES_WORKER_URL,{
       method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({action:"enquiry",message:enquiryMessage})
+      body:JSON.stringify({action:"enquiry",requestId:enquiryRequestId,message:enquiryMessage})
     }).then(async response=>{
       const data = await response.json();
       if(!response.ok || !data.ok) throw new Error(data.error || "Enquiry notification failed");
       console.log("ENQUIRY SENT");
-    }).catch(err=>console.error("ENQUIRY ERROR:",err));
+    }).catch(err=>console.error("ENQUIRY ERROR:",err)).finally(()=>{
+      dropTaxiEstimateInProgress = false;
+      estimateBtn.disabled = false;
+      estimateBtn.textContent = "Check Fare & Book Cab";
+    });
   })();
 });
 
