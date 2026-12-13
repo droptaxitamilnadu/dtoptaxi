@@ -2010,12 +2010,26 @@ input,select,textarea{
 #fareResults.fare-visible .fare-grid,#fareResults.fare-visible .vehicle-card{visibility:visible!important;}
 @media(max-width:600px){#fareResults.fare-visible{margin:12px 0!important;padding:12px!important;width:100%!important;}}
 </style>
+<style>
+/* Keep the booking introduction and input form on the booking page only. */
+#bookingFormCard.fare-page-active > .booking-heading,
+#bookingFormCard.fare-page-active > .hero-sub,
+#bookingFormCard.fare-page-active > .trip-buttons,
+#bookingFormCard.fare-page-active > #bookingForm {
+  display: none !important;
+}
+#bookingFormCard.fare-page-active {
+  padding-top: 10px !important;
+}
+</style>
 <script>
 /* v30: reveal utility, safe to call only after successful fare calculation */
 window.revealDropTaxiFareCards=function(){
  const section=document.getElementById('fareResults');
  if(!section)return false;
  section.classList.add('fare-visible');
+ const bookingCard=document.getElementById('bookingFormCard');
+ if(bookingCard) bookingCard.classList.add('fare-page-active');
  ['display','visibility','opacity','height','max-height','overflow'].forEach((prop)=>{});
  section.style.setProperty('display','block','important');
  section.style.setProperty('visibility','visible','important');
