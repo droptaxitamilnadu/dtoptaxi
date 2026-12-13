@@ -1352,14 +1352,8 @@ async function getTripRoute(pickup, drop, tripType) {
     return { distanceKm: outbound.distanceKm, tollAmount: outbound.tollAmount };
   }
 
-  // Round Trip only: add the separately calculated Drop -> Pickup toll.
-  const inbound = await getOneWayRoute(drop, pickup);
-  return {
-    distanceKm: outbound.distanceKm,
-    tollAmount: outbound.tollAmount !== null && inbound.tollAmount !== null
-      ? Math.round(outbound.tollAmount + inbound.tollAmount)
-      : null
-  };
+  // Round Trip: do not calculate or add toll to the fare. Show “Toll Extra”.
+  return { distanceKm: outbound.distanceKm, tollAmount: null };
 }
 
 /* ================= STEP 1: CHECK PRICE ================= */
@@ -1461,7 +1455,7 @@ el("estimateBtn").addEventListener("click", ()=>{
 💵 Sedan: ₹${fareOptions.sedan.totalFare}
 💵 SUV 6+1: ₹${fareOptions.innova.totalFare}
 💵 SUV 7+1: ₹${fareOptions.suv.totalFare}
-${tollEstimateAvailable ? `🛣 Toll Estimate Included: ₹${tollAmount}` : "⚠ Toll Extra; parking & state permit charges extra"}`;
+${tripType === "Round Trip" ? "⚠ Toll Extra; parking & state permit charges extra" : (tollEstimateAvailable ? `🛣 Toll Estimate Included: ₹${tollAmount}` : "⚠ Toll estimate unavailable; extra; parking & state permit charges extra")}`;
     // Exactly one enquiry POST is made for this successful fare-check attempt.
     const enquiryRequestId = (window.crypto && crypto.randomUUID)
       ? crypto.randomUUID()
@@ -1535,7 +1529,7 @@ ${tripType === "Round Trip" ? `🔁 *Return Date:* ${returnDate}\n` : ""}🚗 *T
 🚘 *Vehicle:* ${labels[type]}
 📏 *Distance:* ${f.finalKm} KM
 💵 *Estimated Fare:* ₹${f.totalFare.toLocaleString("en-IN")}
-${f.tollAmount !== null ? `🛣 *Toll Included:* ₹${f.tollAmount.toLocaleString("en-IN")}\n` : "⚠ *Toll:* Estimate unavailable; extra\n"}📊 *Rate:* ₹${f.rate}/KM | *Driver Bata:* ₹${f.driverBata}
+${tripType === "Round Trip" ? "⚠ *Toll:* Extra (not included in fare)\n" : (f.tollAmount !== null ? `🛣 *Toll Included:* ₹${f.tollAmount.toLocaleString("en-IN")}\n` : "⚠ *Toll:* Estimate unavailable; extra\n")}📊 *Rate:* ₹${f.rate}/KM | *Driver Bata:* ₹${f.driverBata}
 ${(type === "suv" || type === "innova") && document.getElementById(type === "innova" ? "luggageCarrierInnova" : "luggageCarrierSuv")?.checked ? "✅ Driver Bata, Fuel & Carrier Charges Included\n" + (f.tollAmount !== null ? "🛣 Toll Included; " : "⚠ Toll Extra; ") + "Parking & State Permit Charges Extra" : (f.tollAmount !== null ? "🛣 Toll Included; " : "⚠ Toll Extra; ") + "Parking, Carrier & State Permit Charges Extra"}
 📞 For Queries: 8110000796`;
 
@@ -1561,7 +1555,7 @@ ${(type === "suv" || type === "innova") && document.getElementById(type === "inn
       `Vehicle: ${labels[type]}`,
       `Distance: ${f.finalKm} KM`,
       `Estimated Fare: ₹${f.totalFare.toLocaleString("en-IN")}`,
-      f.tollAmount !== null ? `Toll Included: ₹${f.tollAmount.toLocaleString("en-IN")}` : "Toll Extra",
+      tripType === "Round Trip" ? "Toll Extra (not included in fare)" : (f.tollAmount !== null ? `Toll Included: ₹${f.tollAmount.toLocaleString("en-IN")}` : "Toll estimate unavailable; extra"),
       ((type === "suv" || type === "innova") && document.getElementById(type === "innova" ? "luggageCarrierInnova" : "luggageCarrierSuv")?.checked ? "Driver Bata, Fuel & Carrier Charges Included; " + (f.tollAmount !== null ? "Toll Included; " : "Toll Extra; ") + "Parking & State Permit Charges Extra" : (f.tollAmount !== null ? "Toll Included; " : "Toll Extra; ") + "Parking, Carrier & State Permit Charges Extra")
     ];
     el("inlineConfirmationDetails").textContent = details.join("\n");
