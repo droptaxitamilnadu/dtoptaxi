@@ -1344,11 +1344,11 @@
         <div class="fare-info">
           <div class="vehicle-price price" id="sedanPrice">₹0</div>
           <div class="vehicle-meta" id="sedanMeta"></div>
-          <div class="permit">Driver Bata &amp; Fuel Charges Included<br><span>Toll Included; If Parking and Waiting Charges Extra</span></div>
         </div>
       </section>
-      <button class="book" onclick="selectVehicle('sedan')" type="button">BOOK NOW</button>
       <div class="fare-notes extra" id="sedanChargesNote"></div>
+      <button class="book" onclick="selectVehicle('sedan')" type="button">BOOK NOW</button>
+      
     </article>
 <article class="vehicle-card fare-card" data-vehicle="innova">
       <section class="reference-card-main card-main">
@@ -1360,15 +1360,15 @@
         <div class="fare-info">
           <div class="vehicle-price price" id="innovaPrice">₹0</div>
           <div class="vehicle-meta" id="innovaMeta"></div>
-          <div class="permit">Driver Bata &amp; Fuel Charges Included<br><span>Toll Included; If Parking and Waiting Charges Extra</span></div>
         </div>
       </section>
       <label class="carrier-option" for="luggageCarrierInnova">
         <input id="luggageCarrierInnova" onchange="toggleLuggageCarrier(this)" type="checkbox" />
         <span>Luggage Carrier Required <b>+ ₹300</b></span>
       </label>
-      <button class="book" onclick="selectVehicle('innova')" type="button">BOOK NOW</button>
       <div class="fare-notes extra" id="innovaChargesNote"></div>
+      <button class="book" onclick="selectVehicle('innova')" type="button">BOOK NOW</button>
+      
     </article>
 <article class="vehicle-card fare-card" data-vehicle="suv">
       <section class="reference-card-main card-main">
@@ -1380,15 +1380,15 @@
         <div class="fare-info">
           <div class="vehicle-price price" id="suvPrice">₹0</div>
           <div class="vehicle-meta" id="suvMeta"></div>
-          <div class="permit">Driver Bata &amp; Fuel Charges Included<br><span>Toll Included; If Parking and Waiting Charges Extra</span></div>
         </div>
       </section>
       <label class="carrier-option" for="luggageCarrierSuv">
         <input id="luggageCarrierSuv" onchange="toggleLuggageCarrier(this)" type="checkbox" />
         <span>Luggage Carrier Required <b>+ ₹300</b></span>
       </label>
-      <button class="book" onclick="selectVehicle('suv')" type="button">BOOK NOW</button>
       <div class="fare-notes extra" id="suvChargesNote"></div>
+      <button class="book" onclick="selectVehicle('suv')" type="button">BOOK NOW</button>
+      
     </article>
 </div>
       <p class="fare-extra-global" style="display:none">Toll Extra; If Parking and Waiting Charges Extra.</p>
@@ -1453,6 +1453,68 @@
   return `DT-${month}-${count}`;
 }
 const el = id => document.getElementById(id);
+
+
+/* ================= STATE PERMIT CHARGES =================
+   One permit charge per booking when the route crosses between
+   Tamil Nadu and Kerala / Andhra Pradesh / Karnataka / Pondicherry.
+   Confirmed rates:
+   Kerala / Karnataka / Pondicherry: Sedan ₹500 | SUV 6+1 ₹800 | SUV 7+1 ₹900.
+   Andhra Pradesh: Sedan ₹500 | SUV 6+1 ₹1,000 | SUV 7+1 ₹1,500.
+*/
+function normalizePlaceText(value){
+  return String(value || "").toLowerCase()
+    .replace(/[.,()]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function getPlaceState(value){
+  const text = normalizePlaceText(value);
+  const has = (...terms) => terms.some(term => text.includes(term));
+
+  if (has("pondicherry", "puducherry")) return "pondicherry";
+  if (has("kerala", "thiruvananthapuram", "trivandrum", "kochi", "cochin",
+          "ernakulam", "kollam", "kottayam", "thrissur", "palakkad",
+          "malappuram", "kozhikode", "calicut", "kannur", "kasaragod",
+          "wayanad", "alappuzha", "alleppey", "pathanamthitta", "idukki")) return "kerala";
+  if (has("andhra pradesh", "andhrapradesh", "tirupati", "chittoor", "nellore",
+          "kadapa", "cuddapah", "anantapur", "ananthapur", "kurnool",
+          "prakasam", "ongole", "guntur", "vijayawada", "krishna district",
+          "eluru", "west godavari", "east godavari", "kakinada", "rajahmundry",
+          "visakhapatnam", "vizag", "srikakulam", "vizianagaram")) return "andhra";
+  if (has("karnataka", "bangalore", "bengaluru", "mysore", "mysuru",
+          "mandya", "hassan", "coorg", "kodagu", "mangalore", "mangaluru",
+          "udupi", "shimoga", "shivamogga", "tumkur", "tumakuru",
+          "chitradurga", "bellary", "ballari", "hubli", "hubballi",
+          "dharwad", "belgaum", "belagavi", "bijapur", "vijayapura")) return "karnataka";
+
+  // Google Places normally supplies the state in formatted_address.
+  if (has("tamil nadu", "tamilnadu")) return "tamilnadu";
+  // Common Tamil Nadu city names also support manually typed locations.
+  if (has("chennai", "madurai", "coimbatore", "tiruchirappalli", "trichy",
+          "salem", "tirunelveli", "thoothukudi", "tuticorin", "vellore",
+          "erode", "tiruppur", "dindigul", "thanjavur", "karur",
+          "nagercoil", "kanchipuram", "chengalpattu", "cuddalore",
+          "villupuram", "virudhunagar", "sivakasi", "ramanathapuram",
+          "rameswaram", "theni", "krishnagiri", "dharmapuri", "namakkal",
+          "tiruvannamalai", "mayiladuthurai", "nagapattinam", "kumbakonam",
+          "hosur", "ooty", "udhagamandalam", "kodaikanal", "pollachi",
+          "karaikudi", "sivaganga", "perambalur", "ariyalur", "tiruvallur")) return "tamilnadu";
+  return "";
+}
+function getStatePermitCharge(pickup, drop, carType){
+  const pickupState = getPlaceState(pickup);
+  const dropState = getPlaceState(drop);
+  const supportedOutsideStates = ["kerala", "andhra", "karnataka", "pondicherry"];
+  const crossesTamilNaduBorder =
+    (pickupState === "tamilnadu" && supportedOutsideStates.includes(dropState)) ||
+    (dropState === "tamilnadu" && supportedOutsideStates.includes(pickupState));
+  if (!crossesTamilNaduBorder) return 0;
+  if (dropState === "andhra" || pickupState === "andhra") {
+    return carType === "sedan" ? 500 : carType === "innova" ? 1000 : 1500;
+  }
+  return carType === "sedan" ? 500 : carType === "innova" ? 800 : 900;
+}
 
 function calculateFare(km, carType, tripType){
 
@@ -1711,26 +1773,37 @@ el("estimateBtn").addEventListener("click", ()=>{
     routeDistanceKm = routeData.distanceKm;
     const tollAmount = routeData.tollAmount;
     const tollEstimateAvailable = tollAmount !== null;
+    const pickupForPermit = el("pickup").value.trim();
+    const dropForPermit = el("drop").value.trim();
 
     fareOptions = {
       sedan: calculateFare(routeDistanceKm,"sedan",tripType),
       innova: calculateFare(routeDistanceKm,"innova",tripType),
       suv: calculateFare(routeDistanceKm,"suv",tripType)
     };
+    const permitRates = {
+      sedan: getStatePermitCharge(pickupForPermit, dropForPermit, "sedan"),
+      innova: getStatePermitCharge(pickupForPermit, dropForPermit, "innova"),
+      suv: getStatePermitCharge(pickupForPermit, dropForPermit, "suv")
+    };
     Object.keys(fareOptions).forEach(type => {
       fareOptions[type].tollAmount = tollEstimateAvailable ? tollAmount : null;
+      fareOptions[type].permitAmount = permitRates[type];
       if (tollEstimateAvailable) fareOptions[type].totalFare += tollAmount;
+      // State permit is added once per booking (not once per entry/day).
+      fareOptions[type].totalFare += permitRates[type];
     });
-    // Preserve base fares (including any available Google toll estimate) so carrier toggles never stack surcharges.
+    // Preserve totals including toll and state permit so carrier toggles only add the carrier fee.
+    fareOptions.sedan.baseTotalFare = fareOptions.sedan.totalFare;
     fareOptions.innova.baseTotalFare = fareOptions.innova.totalFare;
     fareOptions.suv.baseTotalFare = fareOptions.suv.totalFare;
 
     ["sedan","innova","suv"].forEach(type=>{
       const result = fareOptions[type];
       el(type+"Price").textContent = "₹" + result.totalFare.toLocaleString("en-IN");
-      el(type+"Meta").innerHTML = "<strong class=\"included-km\">" + result.finalKm + " KM Included</strong><span class=\"extra-km\">Extra KM ₹" + result.rate + "/KM</span>" + (tollEstimateAvailable ? "<span class=\"toll-estimate-line\">Toll ₹" + tollAmount.toLocaleString("en-IN") + " Included</span>" : "<span class=\"toll-estimate-line toll-unavailable\">Toll Extra</span>");
+      el(type+"Meta").innerHTML = "<strong class=\"included-km\">" + result.finalKm + " KM Included</strong><span class=\"extra-km\">Extra KM ₹" + result.rate + "/KM</span>" + (tollEstimateAvailable ? "<span class=\"toll-estimate-line\">Toll ₹" + tollAmount.toLocaleString("en-IN") + " Included</span>" : "<span class=\"toll-estimate-line toll-unavailable\">Toll Extra</span>")
       const notesEl = el(type+"ChargesNote");
-      if(notesEl) notesEl.innerHTML = tollEstimateAvailable ? "Toll Included; If Parking and Waiting Charges Extra" : "Toll Extra; If Parking and Waiting Charges Extra";
+      if(notesEl) notesEl.innerHTML = (tollEstimateAvailable ? "Toll Included; " : "Toll Extra; ") + "If Parking and Waiting Charges Extra";
     });
 
     const pickupCity = pickup.split(",")[0];
@@ -1753,10 +1826,11 @@ el("estimateBtn").addEventListener("click", ()=>{
 📍 Drop: ${drop}
 📅 ${date} | ⏰ ${time}
 🚗 ${tripType} | ${Math.round(routeDistanceKm)} KM
-💵 Sedan: ₹${fareOptions.sedan.totalFare}
-💵 SUV 6+1: ₹${fareOptions.innova.totalFare}
-💵 SUV 7+1: ₹${fareOptions.suv.totalFare}
-${tollEstimateAvailable ? `🛣 Toll (50% of Google estimate) Included: ₹${tollAmount}` : "⚠ Toll estimate unavailable; extra; parking & state permit charges extra"}`;
+💵 Sedan: ₹${fareOptions.sedan.totalFare} (State Permit: ₹${fareOptions.sedan.permitAmount})
+💵 SUV 6+1: ₹${fareOptions.innova.totalFare} (State Permit: ₹${fareOptions.innova.permitAmount})
+💵 SUV 7+1: ₹${fareOptions.suv.totalFare} (State Permit: ₹${fareOptions.suv.permitAmount})
+${tollEstimateAvailable ? `🛣 Toll (50% of Google estimate) Included: ₹${tollAmount}` : "⚠ Toll estimate unavailable; extra"}
+${fareOptions.sedan.permitAmount > 0 ? "State permit added once to each vehicle fare; parking and waiting charges extra." : "No state permit charge detected for this route; parking and waiting charges extra."}`;
     // Exactly one enquiry POST is made for this successful fare-check attempt.
     const enquiryRequestId = (window.crypto && crypto.randomUUID)
       ? crypto.randomUUID()
@@ -1788,7 +1862,7 @@ function toggleLuggageCarrier(source){
   const priceEl = document.getElementById(type+"Price");
   if(priceEl) priceEl.textContent = "₹" + fareOptions[type].totalFare.toLocaleString("en-IN");
   const metaEl = document.getElementById(type+"Meta");
-  if(metaEl) metaEl.innerHTML = "<strong class=\"included-km\">" + fareOptions[type].finalKm + " KM Included</strong><span class=\"extra-km\">Extra KM ₹" + fareOptions[type].rate + "/KM</span>" + (fareOptions[type].tollAmount !== null ? "<span class=\"toll-estimate-line\">Toll ₹" + fareOptions[type].tollAmount.toLocaleString("en-IN") + " Included</span>" : "<span class=\"toll-estimate-line toll-unavailable\">Toll Extra</span>");
+  if(metaEl) metaEl.innerHTML = "<strong class=\"included-km\">" + fareOptions[type].finalKm + " KM Included</strong><span class=\"extra-km\">Extra KM ₹" + fareOptions[type].rate + "/KM</span>" + (fareOptions[type].tollAmount !== null ? "<span class=\"toll-estimate-line\">Toll ₹" + fareOptions[type].tollAmount.toLocaleString("en-IN") + " Included</span>" : "<span class=\"toll-estimate-line toll-unavailable\">Toll Extra</span>") + (fareOptions[type].permitAmount > 0 ? "<span class=\"permit-estimate-line\">State Permit ₹" + fareOptions[type].permitAmount.toLocaleString("en-IN") + " Included</span>" : "");
   const notesEl = document.getElementById(type+"ChargesNote");
   const tollNote = fareOptions[type].tollAmount !== null ? "Toll Included; " : "Toll Extra; ";
   if(notesEl) notesEl.innerHTML = tollNote + "If Parking and Waiting Charges Extra";
@@ -1834,7 +1908,8 @@ ${tripType === "Round Trip" ? `🔁 *Return Date:* ${returnDate}\n` : ""}🚗 *T
 📏 *Distance:* ${f.finalKm} KM
 💵 *Estimated Fare:* ₹${f.totalFare.toLocaleString("en-IN")}
 ${f.tollAmount !== null ? `🛣 *Toll (50% of Google estimate) Included:* ₹${f.tollAmount.toLocaleString("en-IN")}\n` : "⚠ *Toll:* Estimate unavailable; extra\n"}📊 *Rate:* ₹${f.rate}/KM | *Driver Bata:* ₹${f.driverBata}
-${(type === "suv" || type === "innova") && document.getElementById(type === "innova" ? "luggageCarrierInnova" : "luggageCarrierSuv")?.checked ? "✅ Driver Bata, Fuel & Carrier Charges Included\n" + (f.tollAmount !== null ? "🛣 Toll Included; " : "⚠ Toll Extra; ") + "Parking & State Permit Charges Extra" : (f.tollAmount !== null ? "🛣 Toll Included; " : "⚠ Toll Extra; ") + "Parking, Carrier & State Permit Charges Extra"}
+${f.permitAmount > 0 ? `🛂 *State Permit Included:* ₹${f.permitAmount.toLocaleString("en-IN")} (added once)` : "🛂 *State Permit:* Not applicable for detected route"}
+${f.tollAmount !== null ? "🛣 Toll Included; " : "⚠ Toll Extra; "}If Parking and Waiting Charges Extra
 📞 For Queries: 8110000796`;
 
   try{
@@ -1864,7 +1939,8 @@ ${(type === "suv" || type === "innova") && document.getElementById(type === "inn
       `Distance: ${f.finalKm} KM`,
       `Estimated Fare: ₹${f.totalFare.toLocaleString("en-IN")}`,
       f.tollAmount !== null ? `Toll (50% of Google estimate) Included: ₹${f.tollAmount.toLocaleString("en-IN")}` : "Toll estimate unavailable; extra",
-      ((type === "suv" || type === "innova") && document.getElementById(type === "innova" ? "luggageCarrierInnova" : "luggageCarrierSuv")?.checked ? "Driver Bata, Fuel & Carrier Charges Included; " + (f.tollAmount !== null ? "Toll Included; " : "Toll Extra; ") + "Parking & State Permit Charges Extra" : (f.tollAmount !== null ? "Toll Included; " : "Toll Extra; ") + "Parking, Carrier & State Permit Charges Extra")
+      f.permitAmount > 0 ? `State Permit Included (added once): ₹${f.permitAmount.toLocaleString("en-IN")}` : "State Permit: Not applicable for detected route",
+      "If Parking and Waiting Charges Extra"
     ];
     el("inlineConfirmationDetails").textContent = details.join("\n");
     el("inlineConfirmationHello").textContent = `Hello, ${customerName}!`;
@@ -2303,6 +2379,8 @@ html, body {
 @media(max-width:360px){#fareResults.fare-visible .vehicle-card.fare-card{padding:11px!important}#fareResults.fare-visible .vehicle-card .reference-card-main{grid-template-columns:minmax(0,37%) minmax(0,63%)!important;gap:8px!important}#fareResults.fare-visible .vehicle-card .vehicle-price{font-size:24px!important}#fareResults.fare-visible .vehicle-card .vehicle-meta{font-size:11px!important}}
 </style>
 
+<style id="state-permit-fare-style">
+</style>
 </body>
 
 <style id="droptaxi-reference-fare-card-design">
@@ -2323,7 +2401,7 @@ html, body {
 #fareResults.fare-visible .vehicle-card>.vehicle-price:before{content:"";}
 #fareResults.fare-visible .vehicle-card:before{content:"✦ TRANSPARENT FARE ✦\A NO HIDDEN CHARGES";grid-area:allinclusive!important;display:flex!important;align-items:center!important;justify-content:center!important;min-height:58px!important;padding:8px!important;border-radius:16px!important;background:#e9f8ef!important;color:#07864d!important;text-align:center!important;white-space:pre-line!important;font-size:clamp(13px,3.1vw,19px)!important;line-height:1.35!important;font-weight:900!important;}
 #fareResults.fare-visible .vehicle-card>.vehicle-meta{grid-area:meta!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;gap:7px!important;width:100%!important;min-width:0!important;margin:0!important;padding:7px 0!important;background:transparent!important;text-align:left!important;font-size:clamp(13px,3vw,17px)!important;line-height:1.35!important;}
-#fareResults.fare-visible .vehicle-card>.vehicle-meta:before{content:"Driver Bata & Fuel Charges Included";display:block!important;color:#07864d!important;font-weight:800!important;}
+#fareResults.fare-visible .vehicle-card>.vehicle-meta:before{content:none!important;display:none!important;}
 #fareResults.fare-visible .vehicle-card>.vehicle-meta .included-km,
 #fareResults.fare-visible .vehicle-card>.vehicle-meta .extra-km,
 #fareResults.fare-visible .vehicle-card>.vehicle-meta .toll-estimate-line{display:block!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere!important;font-size:inherit!important;}
@@ -2790,4 +2868,26 @@ window.revealDropTaxiFareCards=function(){
   12.5%,100%{opacity:0;visibility:hidden}
 }
 @media(max-width:480px){.fare-trust-rotator{height:23px;line-height:23px;font-size:13px;margin-bottom:1px}}
+</style>
+
+<style id="droptaxi-charge-note-above-book-button">
+#fareResults.fare-visible .vehicle-card .fare-notes.extra{
+  display:block!important;
+  grid-area:auto!important;
+  order:20!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:8px 0 2px!important;
+  padding:7px 5px!important;
+  border-radius:9px!important;
+  background:#fff8e9!important;
+  color:#80501e!important;
+  text-align:center!important;
+  font-size:clamp(11px,2.9vw,15px)!important;
+  line-height:1.4!important;
+  font-weight:800!important;
+  overflow-wrap:break-word!important;
+}
+#fareResults.fare-visible .vehicle-card>button.book{order:30!important;}
+#fareResults.fare-visible .vehicle-card>.vehicle-meta:before{content:none!important;display:none!important;}
 </style>
