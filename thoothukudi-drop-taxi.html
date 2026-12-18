@@ -80,6 +80,19 @@ footer{background:#102e21;color:#eaf4ed;padding:24px 16px;text-align:center;marg
 @media(max-width:760px){.hero{grid-template-columns:1fr}.hero-copy{padding:25px 22px}.hero-img{height:210px;min-height:210px}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.photo img{height:145px}.section{padding:20px 16px}}
 @media(max-width:420px){.topin{padding:10px 12px}.brand{font-size:16px}.btn{padding:9px 11px;font-size:13px}.grid3{grid-template-columns:1fr}.photo img{height:125px}}
 </style>
+
+<style id="popular-route-card-style">
+.route-card-list{display:grid;grid-template-columns:1fr;gap:14px;margin-top:18px}
+.route-card{display:flex;align-items:center;gap:16px;min-height:112px;padding:20px 22px;background:#fff;border:1px solid #edf0f2;border-radius:25px;box-shadow:0 3px 14px rgba(20,30,40,.035);color:#171717;transition:transform .18s ease,box-shadow .18s ease}
+.route-card:hover{transform:translateY(-2px);box-shadow:0 7px 20px rgba(20,30,40,.08)}
+.route-pin{display:flex;align-items:center;justify-content:center;flex:0 0 66px;width:66px;height:66px;border-radius:19px;background:#ffd000;font-size:27px}
+.route-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.route-copy strong{font-size:clamp(16px,2.3vw,21px);line-height:1.35;font-weight:800;color:#161616}
+.route-copy small{font-size:15px;line-height:1.4;color:#737373}
+.route-arrow{font-size:27px;line-height:1;color:#e7bf00;font-weight:800;padding-left:4px}
+@media(max-width:520px){.route-card{min-height:104px;padding:17px 15px;gap:13px;border-radius:22px}.route-pin{flex-basis:58px;width:58px;height:58px;border-radius:17px}.route-copy strong{font-size:16px}.route-copy small{font-size:13px}.route-arrow{font-size:24px}}
+</style>
+
 </head>
 <body>
 <header class="top"><div class="topin">
@@ -214,13 +227,55 @@ footer{background:#102e21;color:#eaf4ed;padding:24px 16px;text-align:center;marg
 </div>
 </section>
 
-<section class="section">
-<h2>Popular Taxi Trips from Thoothukudi</h2>
-<p>Customers commonly enquire about long-distance travel from Thoothukudi to major cities, transport hubs and pilgrimage destinations. The following are examples of routes you can check; actual availability and fare depend on the selected date, pickup point and drop point.</p>
-<div class="route-list">
-<a href="#thoothukudi-booking">Thoothukudi to Chennai Taxi</a><a href="/thoothukudi-to-madurai-taxi.html">Thoothukudi to Madurai Taxi</a><a href="#thoothukudi-booking">Thoothukudi to Tirunelveli Taxi</a><a href="#thoothukudi-booking">Thoothukudi to Coimbatore Taxi</a><a href="#thoothukudi-booking">Thoothukudi to Trichy Taxi</a><a href="#thoothukudi-booking">Thoothukudi to Rameswaram Taxi</a><a href="#thoothukudi-booking">Thoothukudi to Kanyakumari Taxi</a><a href="#thoothukudi-booking">Thoothukudi to Trivandrum Taxi</a>
-</div>
-<p style="margin-top:14px">Need a different destination? Enter your exact locations in the fare enquiry form.</p>
+<section class="section" id="popular-thoothukudi-routes">
+<h2>Popular Taxi Routes from Thoothukudi</h2>
+<p class="muted">Choose your destination to open its route page where available, or go to the booking form to check the estimated fare and submit your taxi request.</p>
+<div class="route-card-list"><a class="route-card" href="/thoothukudi-to-madurai-taxi.html"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Madurai Taxi</strong><small>Dedicated route page</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/thoothukudi-to-thiruvananthapuram-taxi.html"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Thiruvananthapuram Taxi</strong><small>Dedicated route page</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/thoothukudi-to-thiruvananthapuram-airport-taxi.html"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Thiruvananthapuram Airport Taxi</strong><small>Dedicated route page</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Kanyakumari Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Tirunelveli Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Virudhunagar Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Kovilpatti Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Aruppukkottai Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Theni Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Rajapalayam Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Dindigul Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Palani Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Coimbatore Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Pollachi Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Tiruppur Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Salem Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Krishnagiri Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Hosur Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Vellore Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Chennai Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Villupuram Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Tindivanam Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Melmaruvathur Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Ulundurpet Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Perambalur Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Kallakurichi Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Tiruchirappalli Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Thanjavur Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Nagercoil Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Ariyalur Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Chengalpattu Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Cuddalore Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Dharmapuri Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Erode Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Karur Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Mayiladuthurai Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Namakkal Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Pudukkottai Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Ramanathapuram Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Sivaganga Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Karaikudi Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Devakottai Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Rameswaram Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Tiruvannamalai Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a>
+<a class="route-card" href="/#bookingFormCard"><span class="route-pin" aria-hidden="true">📍</span><span class="route-copy"><strong>Thoothukudi → Tiruchendur Taxi</strong><small>Check fare & request a taxi</small></span><span class="route-arrow" aria-hidden="true">→</span></a></div>
+<p class="muted" style="font-size:13px;margin-top:14px">Dedicated route pages are being added progressively. For destinations without a separate page yet, use the booking form to enter your exact drop location.</p>
 </section>
 
 <section class="section">
