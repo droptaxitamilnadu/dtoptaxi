@@ -3261,3 +3261,35 @@ window.revealDropTaxiFareCards=function(){
   }
 }
 </style>
+
+<style id="hide-included-toll-permit-details-keep-fare-logic">
+/* Hide included Toll and State Permit breakdown from fare cards only.
+   Their calculated amounts remain included in the displayed total fare. */
+#fareResults.fare-visible .vehicle-card .vehicle-meta .toll-estimate-line,
+#fareResults.fare-visible .vehicle-card .vehicle-meta .permit-estimate-line,
+#fareResults.fare-visible .vehicle-card .permit {
+  display: none !important;
+}
+
+/* Remove the green 'ALL INCLUSIVE / NO HIDDEN CHARGES / Toll & State Permit Included' panel.
+   The red blinking ALL INCLUSIVE label below the total price remains visible. */
+#fareResults.fare-visible .vehicle-card::before,
+#fareResults.fare-visible .vehicle-card::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* Keep the red blinking label under the total fare amount. */
+#fareResults.fare-visible .vehicle-card .vehicle-price::after {
+  content: "ALL INCLUSIVE" !important;
+  display: block !important;
+  margin-top: 5px !important;
+  color: #e00000 !important;
+  font-size: clamp(11px, 2.8vw, 15px) !important;
+  line-height: 1.15 !important;
+  font-weight: 900 !important;
+  letter-spacing: .4px !important;
+  text-align: center !important;
+  animation: dropTaxiAllInclusiveBlink 1s steps(2, start) infinite !important;
+}
+</style>
