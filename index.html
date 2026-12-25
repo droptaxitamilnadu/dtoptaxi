@@ -1700,18 +1700,59 @@ function getPlaceState(value){
           "karaikudi", "sivaganga", "perambalur", "ariyalur", "tiruvallur")) return "tamilnadu";
   return "";
 }
-function getStatePermitCharge(pickup, drop, carType){
-  const pickupState = getPlaceState(pickup);
-  const dropState = getPlaceState(drop);
-  const supportedOutsideStates = ["kerala", "andhra", "karnataka", "pondicherry"];
-  const crossesTamilNaduBorder =
-    (pickupState === "tamilnadu" && supportedOutsideStates.includes(dropState)) ||
-    (dropState === "tamilnadu" && supportedOutsideStates.includes(pickupState));
-  if (!crossesTamilNaduBorder) return 0;
-  if (dropState === "andhra" || pickupState === "andhra") {
-    return carType === "sedan" ? 500 : carType === "innova" ? 1000 : 1500;
+function normalizeRouteState(value){
+  const state = String(value || "").trim().toLowerCase();
+  const aliases = {
+    "kerala": "kerala",
+    "tamil nadu": "tamilnadu",
+    "tamilnadu": "tamilnadu",
+    "puducherry": "pondicherry",
+    "pondicherry": "pondicherry",
+    "andhra pradesh": "andhra",
+    "andhra": "andhra",
+    "telangana": "telangana",
+    "karnataka": "karnataka"
+  };
+  return aliases[state] || "";
+}
+
+function getRouteStatePermitCharge(routeStates, pickup, drop, carType){
+  // Permit is charged once for each distinct state entered after the pickup state.
+  // Re-entering a state, including the pickup state, never creates a duplicate charge.
+  const states = Array.isArray(routeStates)
+    ? routeStates.map(normalizeRouteState).filter(Boolean)
+    : [];
+
+  // Compatibility fallback for an older Worker response without routeStates.
+  if (!states.length) {
+    const pickupState = getPlaceState(pickup);
+    const dropState = getPlaceState(drop);
+    if (!pickupState || !dropState || pickupState === dropState) return 0;
+    const fallbackStates = [pickupState, dropState];
+    return getRouteStatePermitCharge(fallbackStates, pickup, drop, carType);
   }
-  return carType === "sedan" ? 500 : carType === "innova" ? 800 : 900;
+
+  const pickupState = states[0];
+  const chargedStates = new Set([pickupState]);
+  let total = 0;
+
+  const normalRate = carType === "sedan" ? 500 :
+    carType === "innova" ? 800 : 900;
+
+  const highRate = carType === "sedan" ? 500 :
+    carType === "innova" ? 1000 : 1500;
+
+  for (let i = 1; i < states.length; i++) {
+    const state = states[i];
+    if (chargedStates.has(state)) continue;
+    chargedStates.add(state);
+
+    total += (state === "andhra" || state === "telangana")
+      ? highRate
+      : normalRate;
+  }
+
+  return total;
 }
 
 function calculateFare(km, carType, tripType){
@@ -1899,7 +1940,8 @@ async function getOneWayRoute(pickup, drop) {
   }
   return {
     distanceKm: data.distanceMeters / 1000,
-    tollAmount: typeof data.tollAmount === "number" && Number.isFinite(data.tollAmount) && data.tollAmount >= 0 ? Math.round(data.tollAmount) : null
+    tollAmount: typeof data.tollAmount === "number" && Number.isFinite(data.tollAmount) && data.tollAmount >= 0 ? Math.round(data.tollAmount) : null,
+    routeStates: Array.isArray(data.routeStates) ? data.routeStates : []
   };
 }
 
@@ -1913,7 +1955,8 @@ async function getTripRoute(pickup, drop, tripType) {
 
   return {
     distanceKm: route.distanceKm,
-    tollAmount: halfTollAmount
+    tollAmount: halfTollAmount,
+    routeStates: route.routeStates
   };
 }
 
@@ -1973,6 +2016,7 @@ el("estimateBtn").addEventListener("click", ()=>{
     const tollEstimateAvailable = tollAmount !== null;
     const pickupForPermit = el("pickup").value.trim();
     const dropForPermit = el("drop").value.trim();
+    const routeStatesForPermit = routeData.routeStates;
 
     fareOptions = {
       sedan: calculateFare(routeDistanceKm,"sedan",tripType),
@@ -1980,9 +2024,9 @@ el("estimateBtn").addEventListener("click", ()=>{
       suv: calculateFare(routeDistanceKm,"suv",tripType)
     };
     const permitRates = {
-      sedan: getStatePermitCharge(pickupForPermit, dropForPermit, "sedan"),
-      innova: getStatePermitCharge(pickupForPermit, dropForPermit, "innova"),
-      suv: getStatePermitCharge(pickupForPermit, dropForPermit, "suv")
+      sedan: getRouteStatePermitCharge(routeStatesForPermit, pickupForPermit, dropForPermit, "sedan"),
+      innova: getRouteStatePermitCharge(routeStatesForPermit, pickupForPermit, dropForPermit, "innova"),
+      suv: getRouteStatePermitCharge(routeStatesForPermit, pickupForPermit, dropForPermit, "suv")
     };
     Object.keys(fareOptions).forEach(type => {
       fareOptions[type].tollAmount = tollEstimateAvailable ? tollAmount : null;
