@@ -1569,6 +1569,60 @@
 }
 </style>
 
+
+<style id="final-fare-card-width-and-sedan-km-fix">
+/* User-requested display-only corrections: hide the surcharge note line,
+   keep Sedan KM rows on one line like SUV, and stretch cards to header width.
+   Existing fare, permit, toll, luggage and booking logic is unchanged. */
+#fareResults.fare-visible,
+#fareResults.fare-visible .fare-grid {
+  width:100% !important;
+  max-width:none !important;
+  box-sizing:border-box !important;
+}
+#fareResults.fare-visible .fare-grid {
+  margin-left:0 !important;
+  margin-right:0 !important;
+}
+#fareResults.fare-visible .vehicle-card.fare-card {
+  width:100% !important;
+  max-width:none !important;
+  box-sizing:border-box !important;
+}
+#fareResults.fare-visible .vehicle-card .carrier-extra-note {
+  display:none !important;
+}
+#fareResults.fare-visible .vehicle-card .reference-card-main {
+  grid-template-columns:minmax(0,40%) minmax(0,60%) !important;
+  gap:6px !important;
+}
+#fareResults.fare-visible .vehicle-card .vehicle-meta {
+  min-width:0 !important;
+  width:100% !important;
+  text-align:left !important;
+}
+#fareResults.fare-visible .vehicle-card .vehicle-meta .included-km,
+#fareResults.fare-visible .vehicle-card .vehicle-meta .extra-km {
+  display:block !important;
+  width:100% !important;
+  white-space:nowrap !important;
+  overflow:visible !important;
+  font-size:clamp(17px,4.6vw,25px) !important;
+  line-height:1.2 !important;
+  text-align:left !important;
+}
+@media(max-width:390px) {
+  #fareResults.fare-visible .vehicle-card .reference-card-main {
+    grid-template-columns:minmax(0,38%) minmax(0,62%) !important;
+    gap:5px !important;
+  }
+  #fareResults.fare-visible .vehicle-card .vehicle-meta .included-km,
+  #fareResults.fare-visible .vehicle-card .vehicle-meta .extra-km {
+    font-size:clamp(16px,4.35vw,19px) !important;
+  }
+}
+</style>
+
 </head>
 <body>
 <header>
