@@ -1522,6 +1522,53 @@
 }
 </style>
 
+
+<style id="user-requested-fare-card-final-adjustments">
+/* Presentation-only adjustments requested: keep all fare/permit/toll/booking logic unchanged. */
+
+/* Make fare cards use the full available header content width. */
+#fareResults.fare-visible,
+#fareResults.fare-visible .fare-grid {
+  width: 100% !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+}
+#fareResults.fare-visible .fare-grid {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+/* Remove the duplicate carrier price note from the SUV fare-info area.
+   The checkbox remains and the existing ₹300 calculation remains unchanged. */
+#fareResults.fare-visible .vehicle-card .carrier-extra-note {
+  display: none !important;
+}
+
+/* Give Sedan the same single-line KM presentation as both SUV cards. */
+#fareResults.fare-visible .vehicle-card .vehicle-meta {
+  min-width: 0 !important;
+}
+#fareResults.fare-visible .vehicle-card .vehicle-meta .included-km,
+#fareResults.fare-visible .vehicle-card .vehicle-meta .extra-km {
+  display: block !important;
+  width: 100% !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  text-align: center !important;
+  font-size: clamp(16px, 3.8vw, 22px) !important;
+  line-height: 1.25 !important;
+  font-weight: 800 !important;
+  overflow-wrap: normal !important;
+  word-break: keep-all !important;
+}
+@media (max-width: 380px) {
+  #fareResults.fare-visible .vehicle-card .vehicle-meta .included-km,
+  #fareResults.fare-visible .vehicle-card .vehicle-meta .extra-km {
+    font-size: clamp(15px, 4vw, 18px) !important;
+  }
+}
+</style>
+
 </head>
 <body>
 <header>
@@ -3733,5 +3780,30 @@ window.revealDropTaxiFareCards=function(){
   letter-spacing: .4px !important;
   text-align: center !important;
   animation: dropTaxiAllInclusiveBlink 1s steps(2, start) infinite !important;
+}
+</style>
+
+
+<style id="latest-user-request-carrier-font-and-all-included-blink">
+/* Match the Luggage Carrier Required label size to the KM fare details. */
+#fareResults.fare-visible .vehicle-card .carrier-option,
+#fareResults.fare-visible .vehicle-card .carrier-option span{
+  font-size:clamp(16px,4.5vw,24px)!important;
+  font-weight:800!important;
+  line-height:1.2!important;
+}
+/* Blink the ALL INCLUDED caption under each fare amount. */
+#fareResults.fare-visible .vehicle-card .fare-info .vehicle-price::after{
+  animation:dropTaxiAllIncludedBlink 1s steps(2,start) infinite!important;
+  visibility:visible!important;
+}
+@keyframes dropTaxiAllIncludedBlink{
+  0%,49%{opacity:1;}
+  50%,100%{opacity:0.18;}
+}
+@media(prefers-reduced-motion:reduce){
+  #fareResults.fare-visible .vehicle-card .fare-info .vehicle-price::after{
+    animation:none!important;opacity:1!important;
+  }
 }
 </style>
