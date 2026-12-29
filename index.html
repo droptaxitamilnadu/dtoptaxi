@@ -1522,142 +1522,6 @@
 }
 </style>
 
-
-<style id="droptaxi-final-reference-layout">
-/* Final reference layout: responsive proportions, original fare and booking logic preserved. */
-#fareResults.fare-visible .fare-grid{
-  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
-  width:100%!important;max-width:none!important;margin:12px 0 0!important;
-  gap:14px!important;box-sizing:border-box!important;
-}
-#fareResults.fare-visible .vehicle-card{
-  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
-  width:100%!important;max-width:none!important;min-width:0!important;
-  box-sizing:border-box!important;padding:14px!important;gap:10px!important;
-  border:1px solid #d8e1dc!important;border-radius:22px!important;
-  background:#fff!important;box-shadow:0 2px 9px rgba(0,0,0,.06)!important;
-}
-#fareResults.fare-visible .vehicle-card .reference-card-main{
-  display:grid!important;grid-template-columns:minmax(0,43%) minmax(0,57%)!important;
-  grid-template-areas:"vehicle fare"!important;align-items:center!important;
-  gap:8px!important;width:100%!important;min-width:0!important;
-}
-#fareResults.fare-visible .vehicle-card .vehicle{
-  grid-area:vehicle!important;display:grid!important;
-  grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important;
-  align-items:center!important;justify-items:center!important;gap:5px!important;
-  width:100%!important;min-width:0!important;
-}
-#fareResults.fare-visible .vehicle-card .vehicle-icon{
-  width:100%!important;aspect-ratio:1.12!important;height:auto!important;
-  max-height:none!important;min-height:0!important;margin:0!important;padding:5px!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  border:1px solid #edf0ee!important;border-radius:16px!important;
-  background:#fff!important;overflow:hidden!important;box-sizing:border-box!important;
-}
-#fareResults.fare-visible .vehicle-card .vehicle-icon img{
-  width:100%!important;height:100%!important;object-fit:contain!important;
-}
-#fareResults.fare-visible .vehicle-card h3{
-  width:100%!important;margin:0!important;padding:0!important;
-  color:#145b3c!important;text-align:center!important;
-  font-size:clamp(18px,4.8vw,28px)!important;font-weight:900!important;
-  line-height:1.15!important;white-space:nowrap!important;
-}
-#fareResults.fare-visible .vehicle-card .fare-info{
-  grid-area:fare!important;display:grid!important;
-  grid-template-columns:auto minmax(0,1fr)!important;
-  grid-template-areas:"badge price" "inclusive inclusive" "carrier carrier" "meta meta"!important;
-  align-items:center!important;justify-items:stretch!important;
-  gap:3px 7px!important;width:100%!important;min-width:0!important;
-  margin:0!important;padding:0!important;
-}
-#fareResults.fare-visible .vehicle-card .ac-badge{
-  grid-area:badge!important;justify-self:start!important;align-self:center!important;
-  display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  width:max-content!important;max-width:100%!important;margin:0!important;padding:7px 10px!important;
-  border-radius:30px!important;background:linear-gradient(100deg,#087fe7,#a51bd1)!important;
-  color:#fff!important;font-size:clamp(10px,2.8vw,15px)!important;
-  line-height:1.1!important;font-weight:900!important;white-space:nowrap!important;
-}
-#fareResults.fare-visible .vehicle-card .vehicle-price{
-  grid-area:price!important;justify-self:end!important;width:100%!important;
-  margin:0!important;padding:0!important;text-align:right!important;
-  color:#078d55!important;font-size:clamp(25px,6.7vw,43px)!important;
-  line-height:1.08!important;font-weight:900!important;letter-spacing:-.5px!important;
-  white-space:nowrap!important;
-}
-#fareResults.fare-visible .vehicle-card .vehicle-price::after{
-  content:"ALL INCLUDED"!important;display:block!important;
-  margin:5px 0 0!important;color:#d71920!important;text-align:center!important;
-  font-size:clamp(12px,3.4vw,19px)!important;font-weight:900!important;
-  line-height:1.15!important;white-space:nowrap!important;
-  animation:dropTaxiFinalBlink 1s steps(2,start) infinite!important;
-}
-@keyframes dropTaxiFinalBlink{0%,49%{opacity:1}50%,100%{opacity:.12}}
-#fareResults.fare-visible .vehicle-card .carrier-extra-note{
-  grid-area:carrier!important;display:block!important;justify-self:center!important;
-  width:100%!important;margin:0!important;padding:0!important;
-  color:#176b43!important;text-align:center!important;
-  font-size:clamp(11px,3.2vw,17px)!important;font-weight:800!important;
-  line-height:1.15!important;white-space:normal!important;
-}
-#fareResults.fare-visible .vehicle-card[data-vehicle="sedan"] .fare-info::after{
-  content:"Luggage Carrier + ₹300"!important;grid-area:carrier!important;
-  display:block!important;color:#176b43!important;text-align:center!important;
-  font-size:clamp(11px,3.2vw,17px)!important;font-weight:800!important;
-}
-#fareResults.fare-visible .vehicle-card .vehicle-meta{
-  grid-area:meta!important;display:flex!important;flex-direction:column!important;
-  align-items:center!important;justify-content:center!important;gap:2px!important;
-  width:100%!important;min-width:0!important;margin:0!important;padding:0!important;
-}
-#fareResults.fare-visible .vehicle-card .vehicle-meta .included-km,
-#fareResults.fare-visible .vehicle-card .vehicle-meta .extra-km{
-  display:block!important;width:100%!important;margin:0!important;padding:0!important;
-  text-align:center!important;white-space:normal!important;
-  font-size:clamp(17px,4.7vw,27px)!important;line-height:1.25!important;
-  font-weight:850!important;
-}
-#fareResults.fare-visible .vehicle-card .vehicle-meta .included-km{color:#078d55!important}
-#fareResults.fare-visible .vehicle-card .vehicle-meta .extra-km{color:#292929!important}
-#fareResults.fare-visible .vehicle-card .vehicle-meta .toll-estimate-line,
-#fareResults.fare-visible .vehicle-card .vehicle-meta .permit-estimate-line{display:none!important}
-#fareResults.fare-visible .vehicle-card .carrier-option{
-  display:flex!important;align-items:center!important;justify-content:flex-start!important;
-  width:100%!important;margin:0!important;padding:8px 12px!important;
-  box-sizing:border-box!important;border:1px solid #cde6d8!important;
-  border-radius:16px!important;background:#f0f9f3!important;
-  color:#145b3c!important;font-size:clamp(15px,4vw,22px)!important;
-  line-height:1.2!important;font-weight:800!important;
-}
-#fareResults.fare-visible .vehicle-card .carrier-option input{
-  width:23px!important;height:23px!important;flex:0 0 23px!important;margin:0 9px 0 0!important;
-}
-#fareResults.fare-visible .vehicle-card .fare-notes{
-  display:block!important;width:100%!important;margin:0!important;padding:10px 8px!important;
-  box-sizing:border-box!important;border-radius:14px!important;background:#fff7e4!important;
-  color:#78501f!important;text-align:center!important;
-  font-size:clamp(12px,3.25vw,17px)!important;font-weight:800!important;line-height:1.3!important;
-}
-#fareResults.fare-visible .vehicle-card>button.book{
-  display:block!important;width:100%!important;max-width:none!important;min-height:54px!important;
-  margin:0!important;padding:12px!important;border:0!important;border-radius:50px!important;
-  background:#08ad54!important;color:#fff!important;
-  font-size:clamp(19px,4.8vw,26px)!important;font-weight:900!important;
-  line-height:1.2!important;white-space:nowrap!important;
-}
-@media(max-width:360px){
- #fareResults.fare-visible .vehicle-card{padding:10px!important;gap:8px!important}
- #fareResults.fare-visible .vehicle-card .reference-card-main{grid-template-columns:minmax(0,42%) minmax(0,58%)!important;gap:6px!important}
- #fareResults.fare-visible .vehicle-card .vehicle-price{font-size:clamp(23px,6.3vw,29px)!important}
- #fareResults.fare-visible .vehicle-card .vehicle-meta .included-km,
- #fareResults.fare-visible .vehicle-card .vehicle-meta .extra-km{font-size:clamp(15px,4.2vw,18px)!important}
-}
-@media(prefers-reduced-motion:reduce){
- #fareResults.fare-visible .vehicle-card .vehicle-price::after{animation:none!important;opacity:1!important}
-}
-</style>
 </head>
 <body>
 <header>
@@ -1771,7 +1635,7 @@
         </div>
       </section>
       <div class="fare-notes extra" id="sedanChargesNote"></div>
-      <button class="book" onclick="selectVehicle('sedan')" type="button">Book This Cab</button>
+      <button class="book" onclick="selectVehicle('sedan')" type="button">BOOK NOW</button>
       
     </article>
 <article class="vehicle-card fare-card" data-vehicle="innova">
@@ -1811,11 +1675,11 @@
         <span>Luggage Carrier Required</span>
       </label>
       <div class="fare-notes extra" id="suvChargesNote"></div>
-      <button class="book" onclick="selectVehicle('suv')" type="button">BOOK NOW</button>
+      <button class="book" onclick="selectVehicle('suv')" type="button">Book This Swdan 4+1</button>
       
     </article>
 </div>
-      <p class="fare-extra-global" style="display:none">Toll Extra; If Parking and Waiting Charges Extra.</p>
+      <p class="fare-extra-global" style="display:none">If Any Parking and Waiting Charges Extra.</p>
     </section>
 
 
@@ -3869,5 +3733,35 @@ window.revealDropTaxiFareCards=function(){
   letter-spacing: .4px !important;
   text-align: center !important;
   animation: dropTaxiAllInclusiveBlink 1s steps(2, start) infinite !important;
+}
+</style>
+
+
+<style id="fare-cards-match-header-contact-width">
+/* Match fare-card outer edges to the WhatsApp-through-Call button group. */
+#fareResults.fare-visible{
+  width:100% !important;
+  max-width:none !important;
+  box-sizing:border-box !important;
+}
+#fareResults.fare-visible .fare-grid{
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) !important;
+  width:calc(100% - 28px) !important;
+  max-width:440px !important;
+  margin-left:auto !important;
+  margin-right:auto !important;
+  box-sizing:border-box !important;
+}
+#fareResults.fare-visible .vehicle-card.fare-card{
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  box-sizing:border-box !important;
+}
+@media (min-width:481px){
+  #fareResults.fare-visible .fare-grid{
+    width:min(100%, 440px) !important;
+  }
 }
 </style>
