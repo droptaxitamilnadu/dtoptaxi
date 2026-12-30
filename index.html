@@ -1100,7 +1100,7 @@ body{--brand-green:#16804a;}
 }
 #fareResults.fare-visible .vehicle-card .sedan-feature-rotator span{color:#fff!important;line-height:1.2!important;}
 #fareResults.fare-visible .vehicle-card::after{
- content:"✓ Toll & State Permit Included";grid-area:permit;justify-self:stretch;align-self:center;
+ content:"✓ Toll Included; Permit Charges Extra";grid-area:permit;justify-self:stretch;align-self:center;
  display:block;margin:3px 0;padding:5px 7px;border-radius:12px;
  color:#078c55;background:#e8f7ef;text-align:center;font-size:clamp(12px,3.35cqi,17px);
  font-weight:800;line-height:1.35;
@@ -1142,7 +1142,7 @@ body{--brand-green:#16804a;}
  margin:2px 0 0!important;text-align:center!important;color:#95500d!important;
  font-size:clamp(12px,3.35cqi,16px)!important;font-weight:700!important;line-height:1.35!important;
 }
-#fareResults.fare-visible .fare-extra-global{display:none!important;}
+#fareResults.fare-visible .fare-extra-global{display:block!important;}
 @media(max-width:390px){
  #fareResults.fare-visible .vehicle-card{padding:14px 12px!important;gap:4px 8px!important;border-radius:20px!important;}
  #fareResults.fare-visible .vehicle-card .vehicle-icon{border-radius:14px!important;}
@@ -1175,12 +1175,12 @@ body{--brand-green:#16804a;}
 #fareResults .vehicle-card .vehicle-meta .extra-km:before{content:'Extra KM';color:#777!important}
 #fareResults .vehicle-card .vehicle-meta .toll-estimate-line{display:block!important;margin:0!important;font-size:3.3cqi!important;line-height:1.3!important;text-align:left!important}
 #fareResults .vehicle-card .vehicle-meta .toll-unavailable{color:#9a5b16!important}
-#fareResults .vehicle-card .vehicle-meta:before{content:'✦ ALL INCLUSIVE ✦\A NO HIDDEN CHARGES\A ✓ Toll & State Permit Included';display:block!important;margin:0 0 2cqi!important;padding:2.5cqi 1.5cqi!important;border-radius:2cqi!important;background:#e8f7ef!important;color:#078c55!important;font-size:3.15cqi!important;font-weight:800!important;line-height:1.4!important;text-align:center!important;white-space:pre-line!important;overflow-wrap:anywhere!important}
+#fareResults .vehicle-card .vehicle-meta:before{content:'✦ ALL INCLUSIVE ✦\A NO HIDDEN CHARGES\A ✓ Toll Included; Permit Charges Extra';display:block!important;margin:0 0 2cqi!important;padding:2.5cqi 1.5cqi!important;border-radius:2cqi!important;background:#e8f7ef!important;color:#078c55!important;font-size:3.15cqi!important;font-weight:800!important;line-height:1.4!important;text-align:center!important;white-space:pre-line!important;overflow-wrap:anywhere!important}
 #fareResults .vehicle-card .carrier-option{display:flex!important;align-items:center!important;justify-content:center!important;gap:1.5cqi!important;width:100%!important;margin:2cqi 0 0!important;padding:2cqi 1.5cqi!important;border:1px solid #c9e4d3!important;border-radius:10px!important;background:#f0f8f3!important;color:#14532d!important;font-size:3cqi!important;font-weight:700!important;line-height:1.25!important;text-align:center!important;white-space:normal!important}
 #fareResults .vehicle-card .carrier-option input{width:4cqi!important;height:4cqi!important;flex:0 0 4cqi!important;margin:0!important;accent-color:#16804a!important}
 #fareResults .vehicle-card button{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;margin:3.2cqi 0 2.5cqi!important;padding:3.3cqi 2cqi!important;border:0!important;border-radius:50px!important;background:#08ad54!important;color:#fff!important;font-size:4cqi!important;font-weight:800!important;line-height:1.2!important;text-align:center!important;text-transform:uppercase!important;white-space:nowrap!important;box-shadow:none!important}
 #fareResults .vehicle-card .fare-notes{display:block!important;width:100%!important;margin:0!important;padding:0!important;color:#95500d!important;font-size:3.45cqi!important;font-weight:700!important;line-height:1.25!important;text-align:center!important;grid-area:auto!important}
-#fareResults .fare-extra-global{display:none!important}
+#fareResults .fare-extra-global{display:block!important}
 @media(max-width:1050px){#fareResults .fare-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:680px){#fareResults .fare-grid{grid-template-columns:minmax(0,1fr)!important;gap:3.5vw!important;max-width:500px!important;margin-left:auto!important;margin-right:auto!important}#fareResults .vehicle-card{padding:3.5cqi 3.2cqi 3.2cqi!important;border-radius:5.5cqi!important}}
 
@@ -2561,9 +2561,9 @@ input,select,textarea{
 
 
 
-/* Show blinking red ALL INCLUSIVE directly below the total fare amount */
+/* Show a clear FARE ESTIMATE label below the displayed amount. */
 #fareResults.fare-visible .vehicle-card .vehicle-price::after {
-  content: "ALL INCLUSIVE";
+  content: "FARE ESTIMATE";
   display: block;
   margin-top: 5px;
   color: #e00000 !important;
@@ -2596,16 +2596,14 @@ input,select,textarea{
 
 
 
-/* Hide included Toll and State Permit breakdown from fare cards only.
-   Their calculated amounts remain included in the displayed total fare. */
+/* Keep toll information separate from the fare-card breakdown; state permit is not included in fare. */
 #fareResults.fare-visible .vehicle-card .vehicle-meta .toll-estimate-line,
 #fareResults.fare-visible .vehicle-card .vehicle-meta .permit-estimate-line,
 #fareResults.fare-visible .vehicle-card .permit {
   display: none !important;
 }
 
-/* Remove the green 'ALL INCLUSIVE / NO HIDDEN CHARGES / Toll & State Permit Included' panel.
-   The red blinking ALL INCLUSIVE label below the total price remains visible. */
+/* Remove the old all-inclusive panel because permit, parking and waiting charges may be extra. */
 #fareResults.fare-visible .vehicle-card::before,
 #fareResults.fare-visible .vehicle-card::after {
   content: none !important;
@@ -2614,7 +2612,7 @@ input,select,textarea{
 
 /* Keep the red blinking label under the total fare amount. */
 #fareResults.fare-visible .vehicle-card .vehicle-price::after {
-  content: "ALL INCLUSIVE" !important;
+  content: "FARE ESTIMATE" !important;
   display: block !important;
   margin-top: 5px !important;
   color: #e00000 !important;
@@ -2780,7 +2778,7 @@ input,select,textarea{
 
     </form>
 
-    <!-- Fare option cards removed as requested. Booking confirmation remains. -->
+    <!-- Fare option cards: live fare values and booking actions are populated by the existing calculator. -->
 
     <!-- STEP 2: FARE OPTIONS -->
     <section class="fare-results" id="fareResults">
@@ -2840,11 +2838,11 @@ input,select,textarea{
         <span>Luggage Carrier Required</span>
       </label>
       <div class="fare-notes extra" id="suvChargesNote"></div>
-      <button class="book" onclick="selectVehicle('suv')" type="button">Book This Swdan 4+1</button>
+      <button class="book" onclick="selectVehicle('suv')" type="button">BOOK NOW</button>
       
     </article>
 </div>
-      <p class="fare-extra-global" style="display:none">If Any Parking and Waiting Charges Extra.</p>
+      <p class="fare-extra-global">Parking and waiting charges, if applicable, are extra.</p>
     </section>
 
 
@@ -3493,10 +3491,10 @@ el("estimateBtn").addEventListener("click", ()=>{
       fareOptions[type].tollAmount = tollEstimateAvailable ? tollAmount : null;
       fareOptions[type].permitAmount = permitRates[type];
       if (tollEstimateAvailable) fareOptions[type].totalFare += tollAmount;
-      // State permit is added once per booking (not once per entry/day).
-      fareOptions[type].totalFare += permitRates[type];
+      // State permit is kept separate and is NOT added to the fare-card total.
+      // It is disclosed separately in the booking/enquiry notification.
     });
-    // Preserve totals including toll and state permit so carrier toggles only add the carrier fee.
+    // Preserve the displayed fare (including available Google toll estimate) so carrier toggles only add the carrier fee.
     fareOptions.sedan.baseTotalFare = fareOptions.sedan.totalFare;
     fareOptions.innova.baseTotalFare = fareOptions.innova.totalFare;
     fareOptions.suv.baseTotalFare = fareOptions.suv.totalFare;
@@ -3504,7 +3502,7 @@ el("estimateBtn").addEventListener("click", ()=>{
     ["sedan","innova","suv"].forEach(type=>{
       const result = fareOptions[type];
       el(type+"Price").textContent = "₹" + result.totalFare.toLocaleString("en-IN");
-      el(type+"Meta").innerHTML = "<strong class=\"included-km\">" + result.finalKm + " KM Included</strong><span class=\"extra-km\">Extra KM ₹" + result.rate + "/KM</span>" + (tollEstimateAvailable ? "<span class=\"toll-estimate-line\">Toll ₹" + tollAmount.toLocaleString("en-IN") + " Included</span>" : "<span class=\"toll-estimate-line toll-unavailable\">Toll Extra</span>") + (result.permitAmount > 0 ? "<span class=\"permit-estimate-line\">State Permit ₹" + result.permitAmount.toLocaleString("en-IN") + " Included</span>" : "")
+      el(type+"Meta").innerHTML = "<strong class=\"included-km\">" + result.finalKm + " KM Included</strong><span class=\"extra-km\">Extra KM ₹" + result.rate + "/KM</span>" + (tollEstimateAvailable ? "<span class=\"toll-estimate-line\">Toll ₹" + tollAmount.toLocaleString("en-IN") + " Included</span>" : "<span class=\"toll-estimate-line toll-unavailable\">Toll Extra</span>")
       const notesEl = el(type+"ChargesNote");
       if(notesEl) notesEl.innerHTML = (tollEstimateAvailable ? "Toll Included; " : "Toll Extra; ") + "If Parking and Waiting Charges Extra";
     });
@@ -3529,11 +3527,11 @@ el("estimateBtn").addEventListener("click", ()=>{
 📍 Drop: ${drop}
 📅 ${date} | ⏰ ${time}
 🚗 ${tripType} | ${Math.round(routeDistanceKm)} KM
-💵 Sedan: ₹${fareOptions.sedan.totalFare} (State Permit: ₹${fareOptions.sedan.permitAmount})
-💵 SUV 6+1: ₹${fareOptions.innova.totalFare} (State Permit: ₹${fareOptions.innova.permitAmount})
-💵 SUV 7+1: ₹${fareOptions.suv.totalFare} (State Permit: ₹${fareOptions.suv.permitAmount})
+💵 Sedan Fare: ₹${fareOptions.sedan.totalFare} | State Permit Extra: ₹${fareOptions.sedan.permitAmount}
+💵 SUV 6+1 Fare: ₹${fareOptions.innova.totalFare} | State Permit Extra: ₹${fareOptions.innova.permitAmount}
+💵 SUV 7+1 Fare: ₹${fareOptions.suv.totalFare} | State Permit Extra: ₹${fareOptions.suv.permitAmount}
 ${tollEstimateAvailable ? `🛣 Toll (50% of Google estimate) Included: ₹${tollAmount}` : "⚠ Toll estimate unavailable; extra"}
-${fareOptions.sedan.permitAmount > 0 ? "State permit added once to each vehicle fare; parking and waiting charges extra." : "No state permit charge detected for this route; parking and waiting charges extra."}`;
+${fareOptions.sedan.permitAmount > 0 ? "State permit is separate and not included in the displayed fare; parking and waiting charges extra." : "No state permit charge detected for this route; parking and waiting charges extra."}`;
     // Exactly one enquiry POST is made for this successful fare-check attempt.
     const enquiryRequestId = (window.crypto && crypto.randomUUID)
       ? crypto.randomUUID()
@@ -3565,7 +3563,7 @@ function toggleLuggageCarrier(source){
   const priceEl = document.getElementById(type+"Price");
   if(priceEl) priceEl.textContent = "₹" + fareOptions[type].totalFare.toLocaleString("en-IN");
   const metaEl = document.getElementById(type+"Meta");
-  if(metaEl) metaEl.innerHTML = "<strong class=\"included-km\">" + fareOptions[type].finalKm + " KM Included</strong><span class=\"extra-km\">Extra KM ₹" + fareOptions[type].rate + "/KM</span>" + (fareOptions[type].tollAmount !== null ? "<span class=\"toll-estimate-line\">Toll ₹" + fareOptions[type].tollAmount.toLocaleString("en-IN") + " Included</span>" : "<span class=\"toll-estimate-line toll-unavailable\">Toll Extra</span>") + (fareOptions[type].permitAmount > 0 ? "<span class=\"permit-estimate-line\">State Permit ₹" + fareOptions[type].permitAmount.toLocaleString("en-IN") + " Included</span>" : "");
+  if(metaEl) metaEl.innerHTML = "<strong class=\"included-km\">" + fareOptions[type].finalKm + " KM Included</strong><span class=\"extra-km\">Extra KM ₹" + fareOptions[type].rate + "/KM</span>" + (fareOptions[type].tollAmount !== null ? "<span class=\"toll-estimate-line\">Toll ₹" + fareOptions[type].tollAmount.toLocaleString("en-IN") + " Included</span>" : "<span class=\"toll-estimate-line toll-unavailable\">Toll Extra</span>");
   const notesEl = document.getElementById(type+"ChargesNote");
   const tollNote = fareOptions[type].tollAmount !== null ? "Toll Included; " : "Toll Extra; ";
   if(notesEl) notesEl.innerHTML = tollNote + "If Parking and Waiting Charges Extra";
@@ -3611,7 +3609,7 @@ ${tripType === "Round Trip" ? `🔁 *Return Date:* ${returnDate}\n` : ""}🚗 *T
 📏 *Distance:* ${f.finalKm} KM
 💵 *Estimated Fare:* ₹${f.totalFare.toLocaleString("en-IN")}
 ${f.tollAmount !== null ? `🛣 *Toll (50% of Google estimate) Included:* ₹${f.tollAmount.toLocaleString("en-IN")}\n` : "⚠ *Toll:* Estimate unavailable; extra\n"}📊 *Rate:* ₹${f.rate}/KM | *Driver Bata:* ₹${f.driverBata}
-${f.permitAmount > 0 ? `🛂 *State Permit Included:* ₹${f.permitAmount.toLocaleString("en-IN")} (added once)` : "🛂 *State Permit:* Not applicable for detected route"}
+${f.permitAmount > 0 ? `🛂 *State Permit Extra (not included in fare):* ₹${f.permitAmount.toLocaleString("en-IN")} (charged separately)` : "🛂 *State Permit:* Not applicable for detected route"}
 ${f.tollAmount !== null ? "🛣 Toll Included; " : "⚠ Toll Extra; "}If Parking and Waiting Charges Extra
 📞 For Queries: 8110000796`;
 
@@ -3642,7 +3640,7 @@ ${f.tollAmount !== null ? "🛣 Toll Included; " : "⚠ Toll Extra; "}If Parking
       `Distance: ${f.finalKm} KM`,
       `Estimated Fare: ₹${f.totalFare.toLocaleString("en-IN")}`,
       f.tollAmount !== null ? `Toll (50% of Google estimate) Included: ₹${f.tollAmount.toLocaleString("en-IN")}` : "Toll estimate unavailable; extra",
-      f.permitAmount > 0 ? `State Permit Included (added once): ₹${f.permitAmount.toLocaleString("en-IN")}` : "State Permit: Not applicable for detected route",
+      f.permitAmount > 0 ? `State Permit Extra (not included in fare): ₹${f.permitAmount.toLocaleString("en-IN")}` : "State Permit: Not applicable for detected route",
       "If Parking and Waiting Charges Extra"
     ];
     el("inlineConfirmationDetails").textContent = details.join("\n");
