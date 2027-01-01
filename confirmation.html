@@ -99,6 +99,94 @@ h1{font-size:clamp(22px,4.5vw,42px)}
  .actions a{padding:5px 3px}
 }
 
+
+/* Typography tuned to the supplied FastClicker screenshot: clear Roboto-style text,
+   with readable labels and stronger values on mobile. */
+body,.page,.site-header,.hero,.booking-id,.section-title,.details-shell,.item,.total,.note,.actions{
+  font-family:Roboto,"Noto Sans",Arial,Helvetica,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+@media(max-width:560px){
+  .hero h1,h1{font-size:clamp(23px,6vw,27px);font-weight:800;letter-spacing:-.35px;line-height:1.12}
+  .hero p{display:block;font-size:13px;line-height:1.25;font-weight:400}
+  .check{width:42px;height:42px;font-size:30px}
+  .booking-id{font-size:15px;font-weight:800;line-height:1.25}
+  .section-title{font-size:19px;font-weight:800;line-height:1.2}
+  .item{min-height:53px;padding:6px 7px;gap:6px}
+  .icon{flex-basis:24px;font-size:21px}
+  .key{font-size:12px;font-weight:500;line-height:1.12}
+  .value{font-size:14px;font-weight:750;line-height:1.14;letter-spacing:-.1px}
+  .total-label{font-size:16px;font-weight:800;line-height:1.15}
+  .total-amount{font-size:23px;font-weight:850;line-height:1.1}
+  .note{font-size:11.5px;line-height:1.25;font-weight:500}
+  .note .info{font-size:20px}
+  .actions a{font-size:14px;font-weight:750;line-height:1.2}
+}
+@media(max-width:380px){
+  .item{gap:4px;padding:5px}
+  .icon{flex-basis:20px;font-size:18px}
+  .key{font-size:11px}
+  .value{font-size:12.5px}
+  .total-label{font-size:14px}
+  .total-amount{font-size:20px}
+  .actions a{font-size:12.5px}
+}
+
+
+/* Professional booking-summary card */
+body{background:#f3faf5;color:#101820}
+.page{width:min(760px,calc(100% - 20px));margin:12px auto 22px}
+.hero{background:linear-gradient(135deg,#dff8e8,#f0fff4);border:1px solid #c5ebd2;border-radius:22px;padding:14px 12px;margin-bottom:12px}
+.hero:before,.hero:after{display:none}
+.check{width:54px;height:54px;font-size:38px;margin-bottom:6px;box-shadow:0 3px 9px #087d3028}
+h1{font-size:clamp(23px,4.5vw,38px);color:#075b32}
+.hero p{font-size:clamp(13px,2.2vw,18px);margin-top:5px}
+.booking-id{width:100%;margin:0 0 10px;background:#e6f7ec;color:#075b32;border:1px solid #b9e5c8;border-radius:13px;padding:10px 14px;font-size:clamp(14px,2.5vw,20px)}
+.section-title{background:#087a3b;border-radius:14px 14px 0 0;padding:10px 14px;font-size:clamp(18px,3vw,25px)}
+.details-shell{background:#e6ffed;border:1px solid #bcebc9;border-radius:0 0 18px 18px;padding:12px;margin-bottom:12px;box-shadow:0 5px 18px #0b6b2a10}
+.grid{display:flex;flex-direction:column;gap:0}
+.item{display:flex;align-items:flex-start;gap:12px;min-height:0;padding:11px 7px;border:0;border-bottom:1px solid #c5e8cf;border-radius:0;background:transparent}
+.item:last-child{border-bottom:0}
+.icon{flex:0 0 34px;font-size:26px;text-align:center;padding-top:1px}
+.copy{flex:1;min-width:0}
+.key{font-size:clamp(13px,2vw,16px);font-weight:700;color:#315744;line-height:1.2}
+.value{font-size:clamp(16px,2.6vw,21px);font-weight:750;color:#101820;line-height:1.28;margin-top:2px;overflow-wrap:anywhere}
+.value .included{color:#087a3b;font-weight:800}
+.total{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:13px;padding:13px 12px;border-radius:16px;background:#f5fff7;border:1px solid #b5e6c2}
+.total-label{font-size:clamp(21px,3.5vw,30px);font-weight:850;color:#10251a}
+.total-label:before{content:none}
+.total-amount{background:transparent;color:#d71920;padding:0;border-radius:0;font-size:clamp(34px,6vw,48px);line-height:1.1}
+.included-km{display:inline-block;background:#087a32;color:#fff;border-radius:999px;padding:7px 24px;font-size:clamp(20px,3.5vw,28px);font-weight:850;line-height:1.15}
+.note{justify-content:center;text-align:center;background:#d2f4dc;color:#14532d;border:1px solid #b7e7c4;border-radius:12px;margin-top:10px;padding:10px 12px;font-size:clamp(12px,1.9vw,16px);font-weight:700}
+.note .info{font-size:20px;color:#087a3b}
+.actions{margin-top:12px;gap:9px}
+.actions a{font-size:clamp(14px,2.2vw,19px);padding:12px 10px;border-radius:12px}
+.again{background:#07539b}
+.whatsapp{color:#087a3b;border:1.5px solid #087a3b}
+.call{background:#087a3b}
+@media(max-width:560px){
+ .page{width:calc(100% - 16px);margin:7px auto 14px}
+ .hero{padding:10px 8px;border-radius:17px;margin-bottom:8px}
+ .check{width:44px;height:44px;font-size:31px}
+ h1{font-size:22px}
+ .hero p{font-size:12px}
+ .booking-id{font-size:14px;padding:9px 10px;margin-bottom:8px}
+ .section-title{font-size:18px;padding:9px 12px}
+ .details-shell{padding:8px 10px}
+ .item{padding:9px 3px;gap:9px}
+ .icon{flex-basis:29px;font-size:23px}
+ .key{font-size:12px}
+ .value{font-size:15px;line-height:1.3}
+ .total{padding:11px 8px;margin-top:10px}
+ .total-label{font-size:21px}
+ .total-amount{font-size:36px}
+ .included-km{font-size:21px;padding:6px 20px}
+ .note{font-size:11px;padding:8px}
+ .actions{grid-template-columns:1fr 1fr}
+ .actions a{font-size:13px;padding:10px 5px}
+}
+
 </style>
 </head>
 <body>
@@ -119,8 +207,8 @@ h1{font-size:clamp(22px,4.5vw,42px)}
 <section id="detailsSection">
 <div class="section-title"><span class="ico">▤</span> Booking Details</div>
 <div class="details-shell"><div class="grid" id="details"></div>
-<div class="total"><div class="total-label">Total Estimated Fare</div><div class="total-amount" id="totalFare">—</div></div>
-<div class="note"><span class="info">ⓘ</span><span>Toll and state permit amounts are shown as included when available. Parking and waiting charges are extra.</span></div>
+<div class="total"><div class="total-label">✓ &nbsp; Total Fare</div><div class="total-amount" id="totalFare">—</div><div class="included-km" id="includedKm">Upto — KM</div></div>
+<div class="note"><span class="info">ⓘ</span><span>Toll &amp; Permit Included &nbsp; • &nbsp; Parking, Waiting Charges Extra</span></div>
 </div>
 </section>
 <section class="error" id="missing"><h2>Booking details unavailable</h2><p>Please open this page after selecting BOOK NOW from the fare card.</p></section>
@@ -170,6 +258,8 @@ h1{font-size:clamp(22px,4.5vw,42px)}
   c.append(k,v);d.append(i,c);root.append(d);
  });
  document.getElementById("totalFare").textContent=money(b.totalFare);
+ const includedKm=b.includedKm??b.includedKM??b.totalKm??b.distanceKm??"—";
+ document.getElementById("includedKm").textContent="Upto "+includedKm+" KM";
  const shareText=[
   "DropTaxi TamilNadu Booking Confirmation",
   "Booking ID: "+(b.bookingId||""),
